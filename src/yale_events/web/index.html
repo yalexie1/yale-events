@@ -53,9 +53,10 @@
   .smallcaps { font-size: 11.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
 
   /* ---------- Masthead ---------- */
-  .masthead { max-width: var(--page); margin: 0 auto; padding: 28px 24px 0; }
+  .masthead { max-width: var(--page); margin: 0 auto; padding: 28px var(--gutter) 0; }
   .mast-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
   .wordmark { margin: 0; font: 500 52px/0.95 var(--serif); letter-spacing: -0.015em; }
+  .wordmark a { color: inherit; text-decoration: none; }
   .wordmark em { font-style: italic; font-weight: 400; color: var(--blue); }
   .mast-meta { text-align: right; font-family: var(--mono); font-size: 12px; color: var(--ink-2); line-height: 1.7; }
   .mast-meta b { color: var(--ink); font-weight: 500; }
@@ -68,13 +69,13 @@
          font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--ink-2); }
 
   /* ---------- Layout ---------- */
-  :root { --page: 1640px; }
-  .layout { max-width: var(--page); margin: 0 auto; padding: 0 24px 60px; display: grid;
+  :root { --page: 1640px; --gutter: clamp(24px, 8vw, 160px); }  /* --gutter: empty space at the page's sides */
+  .layout { max-width: var(--page); margin: 0 auto; padding: 0 var(--gutter) 60px; display: grid;
             grid-template-columns: 280px minmax(0, 1fr); gap: 36px; }
 
   /* ---------- Toolbar (sticky) ---------- */
   .toolbar { position: sticky; top: 0; z-index: 20; background: var(--dots); padding: 14px 10px 12px; margin: 0 -10px;
-             border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+             display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   main { min-width: 0; }
   .tb-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .search { position: relative; flex: 1 1 260px; }
@@ -194,15 +195,18 @@
   .btn svg { flex: none; }
 
   /* ---------- Ongoing (exhibitions, open programs) ---------- */
-  .ongoing { margin: 14px 0 4px; border-top: 2px solid var(--rule-strong); border-bottom: 1px solid var(--rule); }
-  .ongoing summary { display: flex; align-items: baseline; gap: 12px; padding: 12px 0 10px; cursor: pointer; list-style: none; }
+  /* Lines up with the day headings (.day-h): same text size and side overhang. */
+  .ongoing { margin: 14px 0 4px; }
+  .ongoing summary { display: flex; align-items: baseline; gap: 12px; padding: 16px 10px; margin: 0 -10px;
+                     border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule);
+                     cursor: pointer; list-style: none; }
   .ongoing summary::-webkit-details-marker { display: none; }
-  .ongoing summary .dow { font: italic 400 24px/1 var(--serif); }
+  .ongoing summary .dow { font: italic 400 28px/1 var(--serif); }
   .ongoing summary .date { font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
   .ongoing summary .n { margin-left: auto; font: 12.5px var(--mono); color: var(--ink-2); }
   .ongoing summary .n::after { content: " ▾"; }
   .ongoing[open] summary .n::after { content: " ▴"; }
-  .ongoing ul { list-style: none; margin: 0; padding: 0 0 10px; display: grid; gap: 2px 28px;
+  .ongoing ul { list-style: none; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 2px 28px;
                 grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
   .ongoing li { position: relative; display: grid; grid-template-columns: 7px minmax(0, 1fr); gap: 10px; padding: 7px 8px;
                 margin: 0 -8px; border-radius: 2px; }
@@ -246,7 +250,6 @@
   .day-h .rel { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--paper);
                 background: var(--blue); padding: 3px 7px 2px; border-radius: 2px; }
   .day-h .n { margin-left: auto; font: 12.5px var(--mono); color: var(--ink-2); }
-  .day.underway .day-h .dow { color: var(--ink-2); }
 
   .ev { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 18px; padding: 14px 10px 15px;
         margin: 0 -10px; border-bottom: 1px solid var(--rule); }
@@ -301,7 +304,7 @@
   .endnote { text-align: center; padding: 34px 0 0; font: italic 16px var(--serif); color: var(--ink-3); }
   .endnote::before { content: "❦"; display: block; font-style: normal; font-size: 20px; margin-bottom: 4px; }
 
-  footer { max-width: var(--page); margin: 0 auto; padding: 18px 24px 40px; border-top: 1px solid var(--rule);
+  footer { max-width: var(--page); margin: 0 auto; padding: 18px var(--gutter) 40px; border-top: 1px solid var(--rule);
            display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--ink-2); }
   footer a { color: var(--ink-2); }
 
@@ -400,7 +403,7 @@
     .when .tbd { white-space: normal; font-size: 12.5px; }
     .search { flex-basis: 180px; }
     .title { font-size: 18px; }
-    .day-h .dow { font-size: 24px; }
+    .day-h .dow, .ongoing summary .dow { font-size: 24px; }
     .sheet { width: 100vw; }
     .sheet-body { padding: 20px 18px 40px; }
     .sheet-body h2 { font-size: 28px; }
@@ -414,7 +417,7 @@
 <body>
 <header class="masthead">
   <div class="mast-row">
-    <h1 class="wordmark">Yale <em>Events</em></h1>
+    <h1 class="wordmark"><a href="/" title="Back to all upcoming events">Yale <em>Events</em></a></h1>
     <div class="mast-meta">
       <div id="today"></div>
       <div class="full" id="updated">&nbsp;</div>
@@ -524,11 +527,11 @@
         </div>
       </div>
       <nav class="days" id="days" aria-label="Jump to a date" hidden></nav>
-      <div class="status-row" id="status" aria-live="polite"></div>
+      <div class="status-row" id="status" aria-live="polite" hidden></div>
     </div>
     <section class="ask" id="ask-results" aria-live="polite" hidden></section>
     <details class="ongoing" id="ongoing" hidden>
-      <summary><span class="dow">Ongoing</span><span class="date">exhibitions &amp; open programs</span><span class="n" id="ongoing-n"></span></summary>
+      <summary><span class="dow">Ongoing</span><span class="date">exhibitions, multi-day &amp; open programs</span><span class="n" id="ongoing-n"></span></summary>
       <ul id="ongoing-list"></ul>
     </details>
     <div id="list"></div>
@@ -647,19 +650,17 @@ const wholeDay = (s, en) => en && s.getHours() === 0 && s.getMinutes() === 0 && 
 const noTime = (e) => { const s = new Date(e.start); return !e.all_day && s.getHours() === 0 && s.getMinutes() === 0 && !wholeDay(s, e.end ? new Date(e.end) : null); };
 
 /** The time column. With `dated` (the Newest list, which has no day headings) the date leads. */
-function whenCell(e, underway, dated = false) {
+function whenCell(e, dated = false) {
   const s = new Date(e.start), en = e.end ? new Date(e.end) : null;
   const d = dated ? `<span class="d">${s.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}</span>` : "";
-  if (dated) underway = false;
-  if (!underway && !e.all_day && wholeDay(s, en)) return d + "All day";
-  if (!underway && noTime(e)) {
+  if (!e.all_day && wholeDay(s, en)) return d + "All day";
+  if (noTime(e)) {
     const ends = en && iso(en) === iso(s) ? `<span class="end">ends ${fmtClock(e.end)}</span>` : "";
     return `${d}<span class="tbd">Time not listed</span>${ends}`;
   }
   const multiDay = en && iso(en) !== iso(s) && !(e.all_day && en - s <= DAY);
   let html;
-  if (underway) html = (en ? `to ${fmtShortDate(e.all_day ? new Date(en - 1) : en)}` : "ongoing") + `<span class="end">from ${fmtShortDate(s)}</span>`;
-  else if (e.all_day) html = multiDay ? `All day<span class="end">to ${fmtShortDate(new Date(en - 1))}</span>` : "All day";
+  if (e.all_day) html = multiDay ? `All day<span class="end">to ${fmtShortDate(new Date(en - 1))}</span>` : "All day";
   else html = fmtClock(e.start) + (en ? `<span class="end">${multiDay ? "to " + fmtShortDate(en) : "– " + fmtClock(e.end)}</span>` : "");
   const now = Date.now();
   if (!e.all_day && !e.cancelled && s <= now && en && en > now && en - s < 12 * 36e5) html += `<span class="now">Now</span>`;
@@ -829,14 +830,14 @@ function renderStatus(done) {
   for (const k of KINDS)
     for (const id of state[k])
       pills.push(`<button class="pill" data-rm="${k}" data-id="${esc(id)}">${k === "category" ? `<span class="sw" ${catStyle(id)}></span>` : ""}${esc(names[k][id] || id)}<span class="x">✕</span></button>`);
-  const count = state.loading && !n ? "Loading…" : `${n.toLocaleString()}${done ? "" : "+"} event${n === 1 ? "" : "s"} · ${rangeLabel()}`;
   $("drawer-done").textContent = state.loading && !n ? "Show events" : n ? `Show ${n.toLocaleString()}${done ? "" : "+"} event${n === 1 ? "" : "s"}` : "No matches";
-  st.innerHTML = `<span class="count">${count}</span>${pills.join("")}${pills.length > 1 ? `<button class="linkish" data-rm="all">Clear all</button>` : ""}${pills.length ? `<button class="linkish" data-open-subscribe>Subscribe to these</button>` : ""}`;
+  st.hidden = !pills.length;
+  st.innerHTML = `${pills.join("")}${pills.length > 1 ? `<button class="linkish" data-rm="all">Clear all</button>` : ""}${pills.length ? `<button class="linkish" data-open-subscribe>Subscribe to these</button>` : ""}`;
 }
 
 // ---------- List ----------
 /** One event row. `dated` puts the date in the time column; `reason` adds a line under the title (Ask). */
-function rowHTML(e, underway, i, { dated = newest(), reason = "" } = {}) {
+function rowHTML(e, i, { dated = newest(), reason = "" } = {}) {
   const v = venue(e.location);
   const cats = e.categories.map((c) => `<span ${catStyle(c)}>${esc(names.category[c] || c)}</span>`).join("");
   const flags = [
@@ -844,7 +845,7 @@ function rowHTML(e, underway, i, { dated = newest(), reason = "" } = {}) {
     e.free_food ? `<span class="flag food">Free food</span>` : "",
   ].join("");
   return `<article class="ev${e.cancelled ? " cancelled" : ""}${i < 14 ? " reveal" : ""}" data-id="${e.id}" style="${i < 14 ? `animation-delay:${i * 28}ms` : ""}">
-    <div class="when">${whenCell(e, underway, dated)}</div>
+    <div class="when">${whenCell(e, dated)}</div>
     <div>
       ${cats ? `<div class="kicker smallcaps">${cats}</div>` : ""}
       <h3 class="title"><a href="#e=${e.id}">${esc(e.title)}</a></h3>
@@ -858,22 +859,19 @@ function rowHTML(e, underway, i, { dated = newest(), reason = "" } = {}) {
   </article>`;
 }
 
-function append(events, rangeStartKey) {
+function append(events) {
   const list = $("list");
   let section = list.lastElementChild?.classList.contains("day") ? list.lastElementChild : null;
   let i = 0;
   for (const e of events) {
     const k = dayKey(e);
-    const underway = !newest() && k < rangeStartKey;
-    const key = newest() ? "newest" : underway ? "underway" : k;
+    const key = newest() ? "newest" : k;
     if (!section || section.dataset.key !== key) {
       section = document.createElement("section");
-      section.className = "day" + (underway ? " underway" : "");
+      section.className = "day";
       section.dataset.key = key;
       if (newest()) {
         section.innerHTML = `<h2 class="day-h"><span class="dow">Newest</span><span class="date">most recently added first</span><span class="n"></span></h2>`;
-      } else if (underway) {
-        section.innerHTML = `<h2 class="day-h"><span class="dow">Already underway</span><span class="date">multi-day</span><span class="n"></span></h2>`;
       } else {
         const d = parseDay(k), t = iso(today()), tm = iso(addDays(today(), 1));
         const rel = k === t ? "Today" : k === tm ? "Tomorrow" : "";
@@ -883,7 +881,7 @@ function append(events, rangeStartKey) {
       }
       list.appendChild(section);
     }
-    section.insertAdjacentHTML("beforeend", rowHTML(e, underway, state.events.length - events.length + i++));
+    section.insertAdjacentHTML("beforeend", rowHTML(e, state.events.length - events.length + i++));
   }
   list.querySelectorAll(".day").forEach((s) => {
     const n = s.querySelectorAll(".ev").length;
@@ -931,8 +929,7 @@ async function loadPage(limit) {
     if (!state.events.length) $("list").innerHTML = "";
     state.events.push(...page.events);
     page.events.forEach((e) => state.byId.set(e.id, e));
-    const w = windowFor(state.range);
-    append(page.events, w.start || iso(today()));
+    append(page.events);
     state.cursor = page.next_cursor || undefined;
     if (!state.events.length) emptyState();
     else if (!state.cursor) $("list").insertAdjacentHTML("beforeend", `<div class="endnote">That's everything through ${rangeLabel().split(" – ").pop()}.</div>`);
@@ -1009,7 +1006,8 @@ function spy() {
 }
 addEventListener("scroll", () => { cancelAnimationFrame(spyFrame); spyFrame = requestAnimationFrame(spy); }, { passive: true });
 
-/** Exhibitions and programs without set session dates (the feed hides them), one row per series. */
+/** Exhibitions, programs without set session dates, and events that began before the window and are still
+    running (the feed hides them all), one row per series. */
 async function loadOngoing() {
   const gen = state.gen, p = apiParams();
   p.set("only_ongoing", "true"); p.set("limit", "500");
@@ -1363,7 +1361,7 @@ async function init() {
   buildFilters(cats, areas, orgs);
   syncControls();
   // Re-render what's loaded so category and area names replace ids.
-  if (state.events.length) { const evs = state.events; $("list").innerHTML = ""; append(evs, windowFor(state.range).start || iso(today())); if (!state.cursor) $("list").insertAdjacentHTML("beforeend", `<div class="endnote">That's everything through ${rangeLabel().split(" – ").pop()}.</div>`); }
+  if (state.events.length) { const evs = state.events; $("list").innerHTML = ""; append(evs); if (!state.cursor) $("list").insertAdjacentHTML("beforeend", `<div class="endnote">That's everything through ${rangeLabel().split(" – ").pop()}.</div>`); }
   renderStatus(!state.cursor);
 
   lastRun = renderSources(sources);
@@ -1484,7 +1482,7 @@ function askHead(q, canApply) {
 function renderAsk(a) {
   const box = $("ask-results");
   a.events.forEach((e) => state.byId.set(e.id, e));
-  const rows = a.events.map((e, i) => rowHTML(e, false, i, { dated: true, reason: e.reason }));
+  const rows = a.events.map((e, i) => rowHTML(e, i, { dated: true, reason: e.reason }));
   const f = a.filters, span = f.start === f.end ? fmtLongDate(parseDay(f.start)) : `${fmtShortDate(parseDay(f.start))} – ${fmtShortDate(parseDay(f.end))}`;
   const note = a.events.length
     ? `<div class="note">Picked from ${a.considered.toLocaleString()} event${a.considered === 1 ? "" : "s"} · ${span}</div>`

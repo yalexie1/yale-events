@@ -288,6 +288,25 @@ def test_sort_by_added():
     assert client.get("/events", params={"sort": "nope"}).status_code == 422
 
 
+def test_underway_multi_day_counts_as_ongoing():
+    # A conference that began on an earlier day and is still running sits with the ongoing listings,
+    # but subscribed calendars keep it until it ends.
+    client = make_client(make_events() + [
+        ev("conference", TODAY_MIDNIGHT - timedelta(days=2) + timedelta(hours=9), ["talks"],
+           end=TODAY_MIDNIGHT + timedelta(days=1, hours=17)),
+    ])  # fmt: skip
+    assert "conference" not in ids(client.get("/events"))
+    assert ids(client.get("/events", params={"only_ongoing": "true"})) == ["conference", "exhibit"]
+    assert "conference" in ids(client.get("/events", params={"include_ongoing": "true"}))
+    talks = next(c for c in client.get("/categories").json() if c["id"] == "talks")
+    assert talks["upcoming"] == len(ids(client.get("/events", params={"category": "talks"})))
+    # Viewed from the day it began, it's an ordinary event again.
+    start = (TODAY_MIDNIGHT - timedelta(days=2)).date().isoformat()
+    assert "conference" in ids(client.get("/events", params={"start": start}))
+    ics = Calendar.from_ical(client.get("/events.ics").content)
+    assert "Conference" in [str(c.get("summary")) for c in ics.walk("VEVENT")]
+
+
 def test_days_counts_each_start_date(client):
     start = datetime.now(NEW_HAVEN).date()
     days = client.get("/days", params={"start": start.isoformat(), "end": (start + timedelta(days=6)).isoformat()}).json()

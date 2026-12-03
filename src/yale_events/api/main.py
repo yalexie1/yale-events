@@ -112,10 +112,10 @@ def event_filters(
     q: Annotated[str | None, Query(description="Text search: every word must appear in the title, description, venue, or hosts. Shorthands match their full names (YPU, SOM, HQ; see aliases.yaml).")] = None,
     free_food: bool | None = None,
     include_ongoing: Annotated[
-        bool, Query(description="Include daily occurrences of long-running exhibitions.")
+        bool, Query(description="Include ongoing listings: daily occurrences of long-running exhibitions, and events that began on an earlier day than start and are still running.")
     ] = False,
     only_ongoing: Annotated[
-        bool, Query(description="Only ongoing listings: exhibitions and long-running programs without set session dates.")
+        bool, Query(description="Only ongoing listings: exhibitions, long-running programs without set session dates, and events already underway when the window starts.")
     ] = False,
     include_cancelled: bool = False,
 ) -> EventFilters:
@@ -132,6 +132,7 @@ def event_filters(
         include_ongoing=include_ongoing,
         only_ongoing=only_ongoing,
         include_cancelled=include_cancelled,
+        underway_is_ongoing=True,
     )
     validate(f)
     return f
@@ -152,7 +153,7 @@ def counted_events(
 ) -> Select:
     """IDs of the events /events would list for this window with no other filters, so the counts
     beside each filter match what choosing it shows."""
-    f = EventFilters(start=parse_when(start, "start"), end=parse_when(end, "end", end=True))
+    f = EventFilters(start=parse_when(start, "start"), end=parse_when(end, "end", end=True), underway_is_ongoing=True)
     default_window(f)
     validate(f)
     return build_query(f).with_only_columns(Event.id).order_by(None)
@@ -298,6 +299,7 @@ def register_routes(app: FastAPI) -> None:
             today = datetime.now(NEW_HAVEN).date()
             f.start = datetime.combine(today - timedelta(days=ICS_PAST_DAYS), time(), NEW_HAVEN)
         f.include_cancelled = True
+        f.underway_is_ongoing = False  # subscribed calendars keep a multi-day event until it ends
         validate(f)
         events = session.scalars(build_query(f).limit(ICS_MAX_EVENTS))
         count_hit(request, background, "feed", query=feed_query(list(request.query_params.multi_items())))

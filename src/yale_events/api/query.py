@@ -30,6 +30,9 @@ class EventFilters:
     include_ongoing: bool = False
     only_ongoing: bool = False
     include_cancelled: bool = False
+    # The web feed's grouping: timed events that began on an earlier day than `start` and are still running
+    # count as ongoing, so they sit with exhibitions instead of leading the list. iCal and Ask leave this off.
+    underway_is_ongoing: bool = False
 
 
 def parse_when(value: str | None, name: str, *, end: bool = False) -> datetime | None:
@@ -104,10 +107,13 @@ def build_query(f: EventFilters) -> Select[tuple[Event]]:
         stmt = stmt.where(search_clause(f.q))
     if f.free_food is not None:
         stmt = stmt.where(Event.free_food.is_(f.free_food))
+    underway = false()
+    if f.underway_is_ongoing and f.start:
+        underway = Event.start < datetime.combine(f.start.astimezone(NEW_HAVEN).date(), time(), NEW_HAVEN)
     if f.only_ongoing:
-        stmt = stmt.where(Event.ongoing.is_(True))
+        stmt = stmt.where(or_(Event.ongoing.is_(True), underway))
     elif not f.include_ongoing:
-        stmt = stmt.where(Event.ongoing.is_(False))
+        stmt = stmt.where(Event.ongoing.is_(False), ~underway)
     if not f.include_cancelled:
         stmt = stmt.where(Event.cancelled.is_(False))
     return stmt.order_by(Event.start, Event.id)
