@@ -97,7 +97,6 @@
   .ranges button:last-child { border-right: 0; }
   .ranges button:hover { color: var(--ink); background: var(--paper-2); }
   .ranges button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
-  .ranges.sort { margin-left: auto; }
   .days { display: flex; align-items: stretch; gap: 2px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px;
           padding: 0 2px; }
   .days::-webkit-scrollbar { display: none; }
@@ -228,10 +227,6 @@
   .ask-bar input { flex: 1; min-width: 0; height: 38px; padding: 0 12px; border: 1px solid var(--rule); background: var(--sheet);
                    border-radius: 3px; outline: none; }
   .ask-bar input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
-  .ask-bar .eg { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12.5px; color: var(--ink-2); align-items: center; }
-  .ask-bar .eg button { height: 24px; padding: 0 9px; border: 1px solid var(--rule); border-radius: 12px; background: var(--sheet);
-                        cursor: pointer; font-size: 12.5px; color: var(--ink-2); }
-  .ask-bar .eg button:hover { color: var(--ink); border-color: var(--ink-3); }
   .ask { margin: 14px 0 4px; border-top: 2px solid var(--rule-strong); border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
   .ask-h { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 12px 0 8px; }
   .ask-h .dow { font: italic 400 24px/1 var(--serif); }
@@ -500,13 +495,8 @@
       <form class="ask-bar" id="ask-form" hidden>
         <div class="row">
           <input id="ask-q" type="text" maxlength="200" autocomplete="off" aria-label="Ask for event suggestions"
-                 placeholder="e.g. AI or CS career events in the next two weeks">
+                 placeholder="e.g. CS career events in the next two weeks">
           <button class="btn solid" type="submit" id="ask-go">Suggest</button>
-        </div>
-        <div class="eg">Try:
-          <button type="button">Music tomorrow</button>
-          <button type="button">AI or CS careers in the next two weeks</button>
-          <button type="button">Free food tonight</button>
         </div>
       </form>
       <div class="tb-row">
@@ -520,10 +510,6 @@
         </div>
         <div class="custom-dates" id="custom-dates">
           <input type="date" id="start" aria-label="From"> <span>to</span> <input type="date" id="end" aria-label="Through">
-        </div>
-        <div class="ranges sort" role="group" aria-label="Sort" id="sort">
-          <button data-sort="start" title="Soonest first, by day">Soonest</button>
-          <button data-sort="added" title="Most recently added listings first">Newest</button>
         </div>
       </div>
       <nav class="days" id="days" aria-label="Jump to a date" hidden></nav>
@@ -602,11 +588,10 @@ const orgKind = {};
 const KINDS = ["category", "area", "org", "source"];  // source: no list of its own, but old links still work
 const UPCOMING_DAYS = 90;  // the API's default window
 const state = {
-  q: "", range: "upcoming", start: "", end: "", free_food: false, sort: "start",
+  q: "", range: "upcoming", start: "", end: "", free_food: false,
   category: new Set(), area: new Set(), org: new Set(), source: new Set(),
   cursor: null, loading: false, pending: null, events: [], byId: new Map(), gen: 0,
 };
-const newest = () => state.sort === "added";
 
 // ---------- Dates ----------
 const iso = (d) => d.toLocaleDateString("en-CA");  // YYYY-MM-DD, local
@@ -649,7 +634,7 @@ const wholeDay = (s, en) => en && s.getHours() === 0 && s.getMinutes() === 0 && 
 // Some calendars give a date but no time; those arrive as a timed event starting at midnight.
 const noTime = (e) => { const s = new Date(e.start); return !e.all_day && s.getHours() === 0 && s.getMinutes() === 0 && !wholeDay(s, e.end ? new Date(e.end) : null); };
 
-/** The time column. With `dated` (the Newest list, which has no day headings) the date leads. */
+/** The time column. With `dated` (Ask results, which have no day headings) the date leads. */
 function whenCell(e, dated = false) {
   const s = new Date(e.start), en = e.end ? new Date(e.end) : null;
   const d = dated ? `<span class="d">${s.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}</span>` : "";
@@ -693,7 +678,6 @@ function toParams({ forFeed = false } = {}) {
   if (!forFeed) {
     if (state.range !== "upcoming") p.set("range", state.range);
     if (state.range === "custom") { if (state.start) p.set("start", state.start); if (state.end) p.set("end", state.end); }
-    if (newest()) p.set("sort", "added");
   }
   for (const k of KINDS) if (state[k].size) p.set(k, [...state[k]].join(","));
   if (state.free_food) p.set("free_food", "true");
@@ -714,7 +698,6 @@ function restore() {
   state.end = p.get("end") || iso(addDays(today(), 13));
   for (const k of KINDS) state[k] = new Set((p.get(k) || "").split(",").filter(Boolean));
   state.free_food = p.get("free_food") === "true";
-  state.sort = p.get("sort") === "added" ? "added" : "start";
 }
 
 // ---------- Filters UI ----------
@@ -803,7 +786,6 @@ function syncControls() {
   $("start").value = state.start; $("end").value = state.end;
   $("custom-dates").classList.toggle("on", state.range === "custom");
   document.querySelectorAll("#ranges button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.range === state.range));
-  document.querySelectorAll("#sort button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sort === state.sort));
   document.querySelectorAll(".opt").forEach((b) => {
     const on = state[b.dataset.kind].has(b.dataset.id), empty = b.dataset.n === "0";
     b.setAttribute("aria-pressed", on);
@@ -837,7 +819,7 @@ function renderStatus(done) {
 
 // ---------- List ----------
 /** One event row. `dated` puts the date in the time column; `reason` adds a line under the title (Ask). */
-function rowHTML(e, i, { dated = newest(), reason = "" } = {}) {
+function rowHTML(e, i, { dated = false, reason = "" } = {}) {
   const v = venue(e.location);
   const cats = e.categories.map((c) => `<span ${catStyle(c)}>${esc(names.category[c] || c)}</span>`).join("");
   const flags = [
@@ -865,20 +847,15 @@ function append(events) {
   let i = 0;
   for (const e of events) {
     const k = dayKey(e);
-    const key = newest() ? "newest" : k;
-    if (!section || section.dataset.key !== key) {
+    if (!section || section.dataset.key !== k) {
       section = document.createElement("section");
       section.className = "day";
-      section.dataset.key = key;
-      if (newest()) {
-        section.innerHTML = `<h2 class="day-h"><span class="dow">Newest</span><span class="date">most recently added first</span><span class="n"></span></h2>`;
-      } else {
-        const d = parseDay(k), t = iso(today()), tm = iso(addDays(today(), 1));
-        const rel = k === t ? "Today" : k === tm ? "Tomorrow" : "";
-        section.innerHTML = `<h2 class="day-h"><span class="dow">${d.toLocaleDateString([], { weekday: "long" })}</span>
-          <span class="date">${d.toLocaleDateString([], { day: "numeric", month: "long" })}</span>
-          ${rel ? `<span class="rel">${rel}</span>` : ""}<span class="n"></span></h2>`;
-      }
+      section.dataset.key = k;
+      const d = parseDay(k), t = iso(today()), tm = iso(addDays(today(), 1));
+      const rel = k === t ? "Today" : k === tm ? "Tomorrow" : "";
+      section.innerHTML = `<h2 class="day-h"><span class="dow">${d.toLocaleDateString([], { weekday: "long" })}</span>
+        <span class="date">${d.toLocaleDateString([], { day: "numeric", month: "long" })}</span>
+        ${rel ? `<span class="rel">${rel}</span>` : ""}<span class="n"></span></h2>`;
       list.appendChild(section);
     }
     section.insertAdjacentHTML("beforeend", rowHTML(e, state.events.length - events.length + i++));
@@ -918,7 +895,6 @@ async function loadPage(limit) {
   const gen = state.gen;
   const p = apiParams();
   p.set("limit", String(limit));
-  if (newest()) p.set("sort", "added");
   if (state.cursor) p.set("cursor", state.cursor);
   if (!state.events.length) { skeleton(); renderStatus(false); }
   try {
@@ -950,10 +926,9 @@ async function loadPage(limit) {
 }
 
 // ---------- Date jumper ----------
-/** A strip of the window's days; days with nothing listed are disabled. Hidden for Newest and one-day ranges. */
+/** A strip of the window's days; days with nothing listed are disabled. Hidden for one-day ranges. */
 async function loadDays() {
   const gen = state.gen, nav = $("days");
-  if (newest()) { nav.hidden = true; return; }
   let days;
   try { days = await fetch("/days?" + apiParams()).then((r) => (r.ok ? r.json() : [])); } catch { days = []; }
   if (gen !== state.gen) return;
@@ -1411,12 +1386,6 @@ for (const id of ["start", "end"]) $(id).addEventListener("change", () => {
   reload();
 });
 $("more").addEventListener("click", () => load());
-$("sort").addEventListener("click", (ev) => {
-  const b = ev.target.closest("button");
-  if (!b || b.dataset.sort === state.sort) return;
-  state.sort = b.dataset.sort;
-  reload();
-});
 document.querySelectorAll("[data-clear]").forEach((b) => b.addEventListener("click", () => {
   clearable(b.dataset.clear).forEach(([k, id]) => state[k].delete(id));
   reload();
@@ -1445,10 +1414,6 @@ function showAskBar(open) {
   if (open) $("ask-q").focus();
 }
 $("ask-btn").addEventListener("click", () => showAskBar($("ask-form").hidden));
-$("ask-form").querySelector(".eg").addEventListener("click", (ev) => {
-  const b = ev.target.closest("button");
-  if (b) { $("ask-q").value = b.textContent; ask(b.textContent); }
-});
 $("ask-form").addEventListener("submit", (ev) => { ev.preventDefault(); ask($("ask-q").value); });
 $("ask-q").addEventListener("keydown", (ev) => { if (ev.key === "Escape") { showAskBar(false); $("ask-btn").focus(); } });
 
