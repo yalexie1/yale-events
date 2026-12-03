@@ -83,12 +83,8 @@
                   background: var(--sheet); border-radius: 3px; outline: none; }
   .search input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
   .search svg { position: absolute; left: 11px; top: 11px; color: var(--ink-3); pointer-events: none; }
-  .search kbd, .search .clear { position: absolute; right: 8px; top: 8px; }
-  kbd { font: 500 11px/20px var(--mono); padding: 0 6px; border: 1px solid var(--rule); border-bottom-width: 2px;
-        border-radius: 3px; color: var(--ink-3); background: var(--paper); }
+  .search .clear { position: absolute; right: 8px; top: 8px; }
   .search .clear { border: 0; background: none; cursor: pointer; color: var(--ink-3); height: 22px; padding: 0 4px; }
-  .search input:not(:placeholder-shown) ~ kbd { display: none; }
-  @media (hover: none) { .search kbd { display: none; } }
   .search input:placeholder-shown ~ .clear { display: none; }
 
   .ranges { display: flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; background: var(--sheet); }
@@ -483,7 +479,6 @@
         <div class="search">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.8"/><path d="m10.6 10.6 3.4 3.4"/></svg>
           <input type="search" id="q" placeholder="Search talks, concerts, speakers, venues…" autocomplete="off" aria-label="Search events">
-          <kbd>/</kbd>
           <button class="clear" id="q-clear" aria-label="Clear search">✕</button>
         </div>
         <button class="btn quiet ask-btn" id="ask-btn" aria-controls="ask-form" aria-expanded="false" hidden
