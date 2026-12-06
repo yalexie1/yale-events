@@ -86,6 +86,7 @@
   .search .clear { position: absolute; right: 8px; top: 8px; }
   .search .clear { border: 0; background: none; cursor: pointer; color: var(--ink-3); height: 22px; padding: 0 4px; }
   .search input:placeholder-shown ~ .clear { display: none; }
+  input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
 
   .ranges { display: flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; background: var(--sheet); }
   .ranges button { border: 0; background: none; padding: 0 12px; height: 36px; cursor: pointer; font-size: 13.5px;
